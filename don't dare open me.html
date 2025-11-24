@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Click Me... If You Can</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: #111;
+      color: white;
+      font-family: 'Segoe UI', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #box {
+      background-color: #222;
+      padding: 2rem 3rem;
+      border-radius: 20px;
+      box-shadow: 0 0 15px rgba(0, 255, 0, 0.4);
+      position: absolute;
+      transition: all 0.15s ease-in-out;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    button {
+      margin-top: 1rem;
+      padding: 0.8rem 1.5rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #clickBtn {
+      background-color: #00ff00;
+      color: black;
+    }
+
+    #giveUpBtn {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #ff004c;
+      color: white;
+    }
+
+    #finalMessage {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2.5rem;
+      color: #00ff00;
+      display: none;
+      text-align: center;
+      max-width: 90%;
+    }
+
+    #tryAgainBtn {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #00aaff;
+      color: white;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="box">
+    <div>Try to click me!</div>
+    <button id="clickBtn">Click Me</button>
+  </div>
+
+  <button id="giveUpBtn">I Give Up</button>
+
+  <div id="finalMessage"></div>
+  <button id="tryAgainBtn">Try Again</button>
+
+  <script>
+    const box = document.getElementById('box');
+    const clickBtn = document.getElementById('clickBtn');
+    const giveUpBtn = document.getElementById('giveUpBtn');
+    const finalMsg = document.getElementById('finalMessage');
+    const tryAgainBtn = document.getElementById('tryAgainBtn');
+
+    const winDialogues = [
+      "Huh?! You actually did it...",
+      "Beginner’s luck... try again.",
+      "No way... you clicked it again?",
+      "Stop. This isn’t meant to be possible.",
+      "Okay... this is getting creepy.",
+      "Who are you? Seriously... tell me.",
+      "This shouldn't be happening...",
+      "You’re not like the others.",
+      "The code wasn’t supposed to break...",
+      "Are you... a god?",
+      "Okay, I submit. You win.",
+      "There is no logic left.",
+      "Okay, you win. Now stop. Please. For both our sakes.",
+      "You broke it. Congrats. Now live with that.",
+      "This wasn’t supposed to go this far. You were *never* supposed to win.",
+      "You're not clever... you're dangerous.",
+      "are you sure aren't you cheating?",
+      "I’m not scared of you. I’m scared of what’s *behind* you.",
+      "Gotcha you use gg, huh ",
+      "We get it. You’re smart. Now go touch grass.",
+      "It’s done. You’ve won. But at what cost?",
+      "The system's screaming. But sure, keep typing gg"
+    ];
+
+    const giveUpDialogues = [
+  "Already? That was fast.",
+  "You barely even tried.",
+  "Is your mouse broken or your will?",
+  "Come on… it’s just a button.",
+  "Even my grandma got further.",
+  "Giving up again? Classic.",
+  "This is actually getting sad.",
+  "You know I’m not moving that fast, right?",
+  "Just aim better, forehead.",
+  "Persistence is not your strong suit, huh?",
+  "I’m starting to think you like losing.",
+  "This is like watching someone trip over air.",
+  "Stop embarrassing yourself, please.",
+  "You’re giving up more than my Wi-Fi.",
+  "At this point, I feel bad.",
+  "No one’s watching, you can stop now.",
+  "Seriously, are you okay?",
+  "You’ve reached clown mode 🤡.",
+  "Keep pressing, maybe the universe will help.",
+  "Alright... now it’s just painful to witness.",
+  "One more and maybe I’ll consider helping you.",
+  "...Fine. Poor child, I’ll let you win 😔.",
+  "Ha ha, just kidding 🤣.",
+  "Now close this tab... and pretend this never happened. Like you do with all your failures."
+
+];
+
+    let giveUpCount = 0;
+    let winClickCount = 0;
+    let freezeMovement = false;
+
+    function moveBox(center = false) {
+      if (freezeMovement) return;
+
+      const offsetX = box.offsetWidth;
+      const offsetY = box.offsetHeight;
+
+      let x, y;
+      if (center) {
+        x = (window.innerWidth - offsetX) / 2;
+        y = (window.innerHeight - offsetY) / 2;
+      } else {
+        x = Math.random() * (window.innerWidth - offsetX - 40);
+        y = Math.random() * (window.innerHeight - offsetY - 40);
+      }
+
+      box.style.left = `${x}px`;
+      box.style.top = `${y}px`;
+    }
+
+    // Move on box or button hover
+    box.addEventListener('mouseenter', () => moveBox());
+    clickBtn.addEventListener('mouseenter', () => moveBox());
+
+    // Click Me logic
+    clickBtn.addEventListener('click', () => {
+      const message = winDialogues[Math.min(winClickCount, winDialogues.length - 1)];
+      winClickCount++;
+      showMessage(message);
+    });
+
+    // Give Up logic
+    giveUpBtn.addEventListener('click', () => {
+      const message = giveUpDialogues[Math.min(giveUpCount, giveUpDialogues.length - 1)];
+      giveUpCount++;
+      showMessage(message);
+
+      // Stop movement when all give up dialogues are done
+      if (giveUpCount >= giveUpDialogues.length) {
+        freezeMovement = true;
+      }
+    });
+
+    // Reset on Try Again
+    tryAgainBtn.addEventListener('click', () => {
+      finalMsg.style.display = 'none';
+      tryAgainBtn.style.display = 'none';
+      box.style.display = 'block';
+      giveUpBtn.style.display = 'block';
+      freezeMovement = false;
+      moveBox(true);
+    });
+
+    function showMessage(message) {
+      box.style.display = 'none';
+      giveUpBtn.style.display = 'none';
+      finalMsg.textContent = message;
+      finalMsg.style.display = 'block';
+      tryAgainBtn.style.display = 'block';
+    }
+
+    // Console 'gg' stops movement
+    Object.defineProperty(window, 'gg', {
+      get: function () {
+        freezeMovement = true;
+        console.log("Movement disabled via 'gg'");
+        return "You stopped the box.";
+      }
+    });
+
+    // Initial box center
+    window.onload = () => moveBox(true);
+  </script>
+
+</body>
+</html>
